@@ -1,27 +1,52 @@
-# Guftagu-i-Shor (Real-time Chat Application)
+# Guftagu-i-Shor (Real-Time MERN Chat App)
 
-Guftagu-i-Shor is a real-time, multi-user chat application built using the MERN stack (MongoDB, Express, React, Node.js) and Socket.io. It provides a seamless, real-time messaging experience with a focus on ease of use and modern real-time architecture.
+Guftagu-i-Shor is a real-time, multi-user chat application built using the MERN stack (MongoDB, Express, React, Node.js) and Socket.io. It provides a seamless, real-time messaging experience with a robust architecture designed for high concurrency and failover resilience.
 
-## Features
+## 🎯 Purpose
+To demonstrate full-stack real-time communication architectures, WebSocket integration (via Socket.io), and resilient database failover strategies within a Node.js/Express environment.
 
-- **Real-time Messaging**: Instant message delivery using Socket.io.
-- **Multi-user Support**: Multiple users can join and communicate in the same room.
-- **Scalable Backend**: Built with Express and Node.js for high performance.
-- **Persistent Storage**: MongoDB integration for message storage (with in-memory fallback).
-- **Modern UI**: Built with React and optimized for responsiveness and interactivity.
+## 📸 Architecture & Workflow
 
-## Technologies Used
+```mermaid
+flowchart TD
+    subgraph Client [React Frontend]
+        UI["Chat Interface (App.jsx)"]
+        ClientSocket["Socket.io Client"]
+    end
+    
+    subgraph Server [Express + Node.js]
+        Router["Express App"]
+        ServerSocket["Socket.io Server (shuni)"]
+        Fallback["In-Memory Cache (kothasArray)"]
+    end
+    
+    subgraph Database [MongoDB]
+        DB[("MongoDB Instance")]
+    end
+    
+    UI <-->|"Render/Input"| ClientSocket
+    ClientSocket -->|"Emit: bolBoltu"| ServerSocket
+    ServerSocket -->|"Store Message"| DB
+    DB -.->|"If DB Fails"| Fallback
+    ServerSocket -->|"Broadcast: shobaiShun"| ClientSocket
+```
 
-- **Frontend**: React, Vite, Socket.io-client, Vanilla CSS.
-- **Backend**: Node.js, Express, Socket.io, Mongoose, Dotenv, CORS.
-- **Database**: MongoDB (Local or Atlas via `MONGO_URI`).
+## ✨ Features
 
-## Getting Started
+- **Real-Time WebSocket Engine**: Instant message delivery using Socket.io with custom event mappings (`bolBoltu` for sending, `shobaiShun` for receiving).
+- **Resilient Database Failover**: The backend seamlessly falls back to an in-memory array (`kothasArray`) to store messages if the MongoDB connection drops, ensuring zero message loss during temporary outages.
+- **Multi-User Broadcasting**: Handles concurrent users gracefully, emitting chat events across all connected nodes instantly.
+- **Modern React Architecture**: Built with Vite and React hooks (`useState`, `useEffect`) to manage real-time UI state without lag.
+
+> [!NOTE]
+> *Code Style Note: You may occasionally notice unconventional or non-English variable naming conventions (e.g., `bolBoltu`, `kotha`, `shuni`) throughout my repositories. This is an intentional stylistic experiment—a personal signature that adds a layer of character to the underlying robust logic.*
+
+## ⚙️ Getting Started
 
 ### Prerequisites
 
-- Node.js (v18 or higher)
-- MongoDB (optional, application will fallback to in-memory storage)
+- Node.js (v18+)
+- MongoDB (Local or Atlas via `MONGO_URI`)
 
 ### Installation
 
@@ -53,20 +78,12 @@ Guftagu-i-Shor is a real-time, multi-user chat application built using the MERN 
 
 2. **Start the Frontend Client**:
    ```bash
-   cd client
+   cd ../client
    npm run dev
    ```
 
 3. Open your browser and navigate to `http://localhost:5173`.
 
-## Verification
-
-To verify the backend connectivity, you can run the provided test script:
-```bash
-cd server
-node test-backend.js
-```
-
-## License
+## 📜 License
 
 This project is licensed under the MIT License.
